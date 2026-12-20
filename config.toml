@@ -1,0 +1,71 @@
+# Quant_Data 用户配置
+# 相对路径均相对于项目根目录；绝对路径也可以直接填写。
+# 未填写的字段使用 config.py 内置默认值。
+
+[project]
+name = "Quant_Data"
+timezone = "Asia/Shanghai"
+
+[research]
+start_date = "19900101"
+end_date = "auto"
+default_universe = "current_all"
+
+# 数据源选择。provider 名称必须与后续实现的 Provider 注册名称一致。
+# 当前版本保留 AKShare + CSV 默认值；其他名称先作为配置预留，
+# 在相应 Provider 实现之前不能直接切换使用。
+[sources.market]
+provider = "akshare"
+api = "stock_zh_a_hist_tx"
+period = "daily"
+
+[sources.universe]
+provider = "akshare"
+
+[sources.calendar]
+provider = "akshare"
+
+[sources.metadata]
+provider = "akshare"
+
+[storage.database]
+backend = "duckdb"
+path = "Database/ashare.duckdb"
+
+[storage.parquet]
+enabled = true
+root = "Data"
+compression = "zstd"
+
+[processing.adjustment]
+default = "raw"
+supported = ["raw", "qfq", "hfq"]
+
+[processing.validation]
+enabled = true
+strict = false
+
+[processing.cleaning]
+enabled = true
+quarantine_invalid_rows = true
+
+# Qlib 是可选输出，关闭不影响 Quant_Data 核心数据处理。
+[exports.qlib]
+enabled = false
+output_path = "Data/Qlib"
+
+[exports.csv]
+enabled = false
+output_path = "Exports/CSV"
+
+[exports.parquet]
+enabled = true
+output_path = "Exports/Parquet"
+
+[collection]
+default_strategy = 1
+update_overlap_days = 5
+max_retries = 3
+request_delay_seconds = 0.8
+retry_base_seconds = 2
+default_stock_limit = 0

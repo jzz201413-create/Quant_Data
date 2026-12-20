@@ -1,0 +1,20 @@
+# Quant_Data runtime dependencies
+# Recommended interpreter: Python 3.12
+# Install with: python -m pip install -r requirements.txt
+
+# Financial data source
+akshare==1.20.70
+
+# Tabular data processing
+pandas>=2.2,<3.0
+numpy>=1.26,<2.3
+
+# Parquet read/write backend used by pandas
+pyarrow>=14,<24
+
+# Embedded analytical database
+duckdb>=1.1,<2.0
+
+# Local web dashboard
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
