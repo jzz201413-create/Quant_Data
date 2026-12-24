@@ -66,17 +66,17 @@ your feedback is valuable.
 
   [Report a Bug](https://github.com/jzz201413-create/Quant_Data/issues/new?template=bug_report.md)       Report bugs and unexpected behavior
 
-  [Feature Request                                                                                       Submit a formal feature request
-  Issue](https://github.com/jzz201413-create/Quant_Data/issues/new?template=feature_request.md)          
+[Feature Request                                                                                       Submit a formal feature request
+  Issue](https://github.com/jzz201413-create/Quant_Data/issues/new?template=feature_request.md)
   ------------------------------------------------------------------------------------------------------------------------------------------
 
 You can also participate by:
 
--   Starring the repository.
--   Reporting reproducible bugs.
--   Contributing code through Pull Requests.
--   Improving documentation.
--   Sharing your experience using the project.
+- Starring the repository.
+- Reporting reproducible bugs.
+- Contributing code through Pull Requests.
+- Improving documentation.
+- Sharing your experience using the project.
 
 **Your feedback helps determine the future development direction of this
 project.**
@@ -95,15 +95,15 @@ services, and user-facing functionality.
 
 Core responsibilities:
 
--   Market data acquisition through configurable providers.
--   Provider abstraction and data-source management.
--   Data validation and quality control.
--   Data cleaning and transformation.
--   Stock universe and trading calendar management.
--   Pipeline orchestration and execution management.
--   Dataset registration and artifact lineage.
--   CSV, Parquet, and Qlib-compatible data export.
--   Local dashboard and desktop interface.
+- Market data acquisition through configurable providers.
+- Provider abstraction and data-source management.
+- Data validation and quality control.
+- Data cleaning and transformation.
+- Stock universe and trading calendar management.
+- Pipeline orchestration and execution management.
+- Dataset registration and artifact lineage.
+- CSV, Parquet, and Qlib-compatible data export.
+- Local dashboard and desktop interface.
 
 ### 2. Rust Layer --- quant_engine
 
@@ -112,12 +112,12 @@ processing and strongly typed infrastructure.
 
 Its development focuses on:
 
--   Strongly typed data structures and contracts.
--   High-performance data processing.
--   Core validation and transformation logic.
--   Reliable error handling.
--   Memory-safe resource management.
--   Python interoperability through PyO3.
+- Strongly typed data structures and contracts.
+- High-performance data processing.
+- Core validation and transformation logic.
+- Reliable error handling.
+- Memory-safe resource management.
+- Python interoperability through PyO3.
 
 The Rust engine is maintained as an independent Cargo project and is
 progressively integrated with the Python application through a dedicated
@@ -179,28 +179,28 @@ adjustment layers, and pipeline artifacts.
 
 Maintain three independent data layers:
 
--   **Raw:** Unadjusted market prices.
--   **QFQ:** Forward-adjusted prices.
--   **HFQ:** Backward-adjusted prices.
+- **Raw:** Unadjusted market prices.
+- **QFQ:** Forward-adjusted prices.
+- **HFQ:** Backward-adjusted prices.
 
 ### 5. Stock Universe Management
 
 Support:
 
--   Current A-share universe.
--   Predefined index universes.
--   Historical HS300 constituent union.
--   User-defined stock universes.
+- Current A-share universe.
+- Predefined index universes.
+- Historical HS300 constituent union.
+- User-defined stock universes.
 
 ### 6. Pipeline Orchestration
 
 Coordinate pipeline stages and execution workflows through:
 
--   Execution state management.
--   Resource locks.
--   Checkpoints.
--   Recovery mechanisms.
--   Run history.
+- Execution state management.
+- Resource locks.
+- Checkpoints.
+- Recovery mechanisms.
+- Run history.
 
 ### 7. Source Management
 
@@ -406,9 +406,9 @@ The Python application maintains three independent adjustment layers:
 
 The project uses:
 
--   **Parquet** for market-data files.
--   **DuckDB** for local structured metadata and ingestion records.
--   **Qlib-compatible exports** for quantitative research workflows.
+- **Parquet** for market-data files.
+- **DuckDB** for local structured metadata and ingestion records.
+- **Qlib-compatible exports** for quantitative research workflows.
 
 ### Historical HS300 Universe Input
 
@@ -430,17 +430,17 @@ data establishes those dates.
 
 ## Design Principles
 
--   **Modularity:** Keep data acquisition, processing, orchestration,
+- **Modularity:** Keep data acquisition, processing, orchestration,
     and delivery independently maintainable.
--   **Performance:** Use Rust where performance and strict data
+- **Performance:** Use Rust where performance and strict data
     contracts justify it.
--   **Interoperability:** Maintain clear interfaces between Python and
+- **Interoperability:** Maintain clear interfaces between Python and
     Rust.
--   **Reliability:** Prioritize validation, deterministic behavior, and
+- **Reliability:** Prioritize validation, deterministic behavior, and
     test coverage.
--   **Extensibility:** Support additional providers, data formats, and
+- **Extensibility:** Support additional providers, data formats, and
     quantitative frameworks.
--   **Reproducibility:** Track data provenance, metadata, and processing
+- **Reproducibility:** Track data provenance, metadata, and processing
     artifacts.
 
 ------------------------------------------------------------------------
@@ -487,4 +487,4 @@ This project is released under the MIT License. See [LICENSE](LICENSE).
 
 If you find this project useful, consider giving it a ⭐ on GitHub.
 
-[Explore Quant_Data](https://github.com/jzz201413-create/Quant_Data) ·
+[Explore Quant_Data](https://github.com/jzz201413-create/Quant_Data) · [Join Discussions](https://github.com/jzz201413-create/Quant_Data/discussions) · [Report Issues](https://github.com/jzz201413-create/Quant_Data/issues)
