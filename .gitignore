@@ -1,14 +1,16 @@
+
 # ============================================================
-# Quant_Data — Git ignore rules
-# Keep source code, tests, documentation and build scripts.
-# Exclude local environments, market datasets, runtime state,
-# databases, logs, caches and generated build artifacts.
+# Quant_Data_Multilang
+# Python + Rust Monorepo
 # ============================================================
 
+# ------------------------------------------------------------
 # Python
+# ------------------------------------------------------------
 __pycache__/
 *.py[cod]
 *$py.class
+
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -17,11 +19,31 @@ htmlcov/
 
 # Virtual environments
 .venv/
+**/.venv/
 venv/
+**/venv/
 env/
 ENV/
 
+# Python packaging
+*.egg-info/
+.eggs/
+wheels/
+pip-wheel-metadata/
+
+# ------------------------------------------------------------
+# Rust
+# ------------------------------------------------------------
+**/target/
+**/debug/
+**/release/
+
+# Rust temporary files
+*.rs.bk
+
+# ------------------------------------------------------------
 # IDE / OS
+# ------------------------------------------------------------
 .vscode/
 .idea/
 .DS_Store
@@ -30,22 +52,29 @@ Desktop.ini
 *.swp
 *.swo
 
-# Local secrets and environment overrides
+# ------------------------------------------------------------
+# Environment variables and secrets
+# ------------------------------------------------------------
 .env
 .env.*
 !.env.example
+
 secrets.*
 *_secret.*
 config.local.toml
 
-# Local data and database files
+# ------------------------------------------------------------
+# Local data and databases
+# ------------------------------------------------------------
 Data/
 data/*
 !data/Metadata/
 data/Metadata/*
 !data/Metadata/hs300_constituents_weekly.csv
+
 Database/
 database/
+
 *.duckdb
 *.duckdb.wal
 *.duckdb.write.lock
@@ -53,55 +82,81 @@ database/
 *.sqlite
 *.sqlite3
 
-# Generated exports and Qlib datasets
+# ------------------------------------------------------------
+# Generated datasets and exports
+# ------------------------------------------------------------
 Exports/
 exports/
 Qlib_Data_Info/
 qlib_data/
+
 *.parquet
 *.feather
 *.arrow
 *.bin
 
-# Runtime state / registries / execution artifacts
+# ------------------------------------------------------------
+# Runtime state and artifacts
+# ------------------------------------------------------------
 Logs/
 logs/
+
 pipeline_runs/
 .execution_locks/
 execution_locks/
+
 Artifact_Registry/
 artifact_registry_data/
+
 _migration/
+
+# Runtime configuration
 Config/*.json
 Config/.*locks/
-Config/.*/ 
+Config/.*/
+
 !Config/README.md
 
-# Reports and temporary outputs
+# ------------------------------------------------------------
+# Temporary files
+# ------------------------------------------------------------
 reports/generated/
 reports/runtime/
+
 output/
 outputs/
+
 tmp/
 temp/
+
 *.tmp
 *.bak
 *.backup
 *.old
 
-# Browser profile created by the desktop launcher
+# ------------------------------------------------------------
+# Browser profiles
+# ------------------------------------------------------------
 Quant_Data_Browser_Profile/
 **/Quant_Data_Browser_Profile/
 
-# PyInstaller / build output
+# ------------------------------------------------------------
+# Build outputs
+# ------------------------------------------------------------
 build/
 dist/
+
 *.spec
 *.exe
 
+# ------------------------------------------------------------
 # Debug logs
+# ------------------------------------------------------------
 *.log
 launcher_debug.log
 
-# Keep placeholders where empty directories are useful
+# ------------------------------------------------------------
+# Keep placeholders
+# ------------------------------------------------------------
 !.gitkeep
+/Quant_Data/--location

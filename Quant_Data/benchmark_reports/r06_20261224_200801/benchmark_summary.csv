@@ -1,0 +1,3 @@
+﻿mode,validator_seconds,cleaner_seconds,validator_peak_rss_bytes,cleaner_peak_rss_bytes,profile_supported,profile_csv_found
+numpy,2.1302030999995623,1.3583340000004682,,,False,True
+rust,1.313658299999588,1.5974055000006047,,,False,True

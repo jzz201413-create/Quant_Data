@@ -1,0 +1,107 @@
+# ============================================================
+# Quant_Data — Git ignore rules
+# Keep source code, tests, documentation and build scripts.
+# Exclude local environments, market datasets, runtime state,
+# databases, logs, caches and generated build artifacts.
+# ============================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+secrets.*
+*_secret.*
+config.local.toml
+
+# Local data and database files
+Data/
+data/*
+!data/Metadata/
+data/Metadata/*
+!data/Metadata/hs300_constituents_weekly.csv
+Database/
+database/
+*.duckdb
+*.duckdb.wal
+*.duckdb.write.lock
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated exports and Qlib datasets
+Exports/
+exports/
+Qlib_Data_Info/
+qlib_data/
+*.parquet
+*.feather
+*.arrow
+*.bin
+
+# Runtime state / registries / execution artifacts
+Logs/
+logs/
+pipeline_runs/
+.execution_locks/
+execution_locks/
+Artifact_Registry/
+artifact_registry_data/
+_migration/
+Config/*.json
+Config/.*locks/
+Config/.*/
+!Config/README.md
+
+# Reports and temporary outputs
+reports/generated/
+reports/runtime/
+output/
+outputs/
+tmp/
+temp/
+*.tmp
+*.bak
+*.backup
+*.old
+
+# Browser profile created by the desktop launcher
+Quant_Data_Browser_Profile/
+**/Quant_Data_Browser_Profile/
+
+# PyInstaller / build output
+build/
+dist/
+*.spec
+*.exe
+
+# Debug logs
+*.log
+launcher_debug.log
+
+# Keep placeholders where empty directories are useful
+!.gitkeep
