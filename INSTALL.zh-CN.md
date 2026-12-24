@@ -143,7 +143,156 @@ python run_dashboard.py
 
 如果项目版本提供其他启动入口，请以该版本 README 中的说明为准。
 
-## 7. 常见问题
+## 7. 创建一键启动桌面快捷方式（无 CMD）
+
+本方案不修改原有 `run_dashboard.py`。PowerShell 会生成独立的
+`launch_quant_data.pyw` 启动器和桌面快捷方式。启动器通过子进程调用原有
+`run_dashboard.py`，等待本地服务就绪后自动打开浏览器；服务日志写入
+`logs/desktop_launcher.log`，便于排错。
+
+### 7.1 创建启动器和快捷方式
+
+在 PowerShell 中完整执行以下代码：
+
+``` powershell
+$Project = "$HOME\Desktop\Quant_Data\Quant_Data"
+$PythonW = Join-Path $Project ".venv\Scripts\pythonw.exe"
+$Launcher = Join-Path $Project "launch_quant_data.pyw"
+$Icon = Join-Path $Project "assets\quant_data.ico"
+
+if (!(Test-Path $PythonW)) { throw "pythonw.exe not found: $PythonW" }
+if (!(Test-Path (Join-Path $Project "run_dashboard.py"))) { throw "run_dashboard.py not found." }
+if (!(Test-Path $Icon)) { throw "Icon file not found: $Icon" }
+
+$LauncherCode = @'
+import os
+import socket
+import subprocess
+import sys
+import time
+import webbrowser
+import tkinter as tk
+from tkinter import messagebox
+
+PROJECT = os.path.dirname(os.path.abspath(__file__))
+HOST = "127.0.0.1"
+PORT = 8765
+URL = f"http://{HOST}:{PORT}"
+SCRIPT = os.path.join(PROJECT, "run_dashboard.py")
+LOG_DIR = os.path.join(PROJECT, "logs")
+LOG_FILE = os.path.join(LOG_DIR, "desktop_launcher.log")
+
+
+def show_error(message):
+    root = tk.Tk()
+    root.withdraw()
+    messagebox.showerror("Quant Data", message)
+    root.destroy()
+
+
+def is_server_ready():
+    try:
+        with socket.create_connection((HOST, PORT), timeout=0.5):
+            return True
+    except OSError:
+        return False
+
+
+def main():
+    os.makedirs(LOG_DIR, exist_ok=True)
+
+    # If Quant Data is already running, just open its dashboard.
+    if is_server_ready():
+        webbrowser.open(URL)
+        return
+
+    try:
+        log = open(LOG_FILE, "a", encoding="utf-8")
+        log.write("\n\n--- Quant Data launch ---\n")
+        log.flush()
+
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        process = subprocess.Popen(
+            [
+                sys.executable,
+                SCRIPT,
+                "--host", HOST,
+                "--port", str(PORT),
+            ],
+            cwd=PROJECT,
+            stdin=subprocess.DEVNULL,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            creationflags=flags,
+        )
+    except Exception as exc:
+        show_error(f"Could not launch the dashboard:\n{exc}")
+        return
+
+    deadline = time.monotonic() + 40
+    while time.monotonic() < deadline:
+        if is_server_ready():
+            webbrowser.open(URL)
+            return
+
+        exit_code = process.poll()
+        if exit_code is not None:
+            break
+
+        time.sleep(0.3)
+
+    try:
+        with open(LOG_FILE, "r", encoding="utf-8", errors="replace") as f:
+            log_text = f.read()[-5000:]
+    except OSError:
+        log_text = "No launcher log is available."
+
+    show_error(
+        "Dashboard did not start.\n\n"
+        f"Log file:\n{LOG_FILE}\n\n"
+        f"Recent log output:\n{log_text[-2500:]}"
+    )
+
+
+if __name__ == "__main__":
+    main()
+'@
+
+Set-Content -Path $Launcher -Value $LauncherCode -Encoding UTF8
+
+$WshShell = New-Object -ComObject WScript.Shell
+$Shortcut = $WshShell.CreateShortcut("$HOME\Desktop\Quant Data.lnk")
+$Shortcut.TargetPath = $PythonW
+$Shortcut.Arguments = "`"$Launcher`""
+$Shortcut.WorkingDirectory = $Project
+$Shortcut.IconLocation = "$Icon,0"
+$Shortcut.Description = "Launch Quant Data Dashboard"
+$Shortcut.Save()
+
+Write-Host "Created: $HOME\Desktop\Quant Data.lnk"
+Write-Host "Launcher: $Launcher"
+Write-Host "Original run_dashboard.py was not modified."
+```
+
+### 7.2 启动与排错
+
+双击桌面的 **Quant Data** 图标。启动器会在后台运行原有
+`run_dashboard.py`，服务就绪后自动打开 `http://127.0.0.1:8765`，不显示
+CMD 窗口，也不需要手动输入 IP。
+
+如果服务无法启动，会弹出错误窗口，并显示日志位置：
+
+``` text
+Quant_Data/Quant_Data/logs/desktop_launcher.log
+```
+
+如果 Dashboard
+已经运行，再次双击图标会直接打开现有页面，不会重复启动服务。
+
+此方案不修改 `run_dashboard.py`。如果移动项目目录，重新执行上述
+PowerShell 代码以更新快捷方式。
+
+## 8. 常见问题
 
 **`py -3.12` 找不到 Python**
 
