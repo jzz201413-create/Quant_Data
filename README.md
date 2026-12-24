@@ -1,8 +1,10 @@
 # Quant_Data
 
+**Version: v1.1.0**
 **Open-Source Quantitative Data Infrastructure** **Python 3.12 · Rust ·
 PyO3 · DuckDB · Parquet** **License: MIT**
 
+[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/jzz201413-create/Quant_Data)
 [![Python](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
 [![Rust](https://img.shields.io/badge/Rust-Core-orange.svg)](https://www.rust-lang.org/)
 [![License:
@@ -459,8 +461,9 @@ components are progressively developed, tested, and integrated.
 
 The original Python application has a `v1.0.0` stable baseline.
 
-The unified Python-Rust repository will follow its own release and
-versioning process as the integration architecture matures.
+The unified Python-Rust repository is versioned as `v1.1.0`. This release
+establishes the combined project structure, with the Python application
+and Rust engine maintained in one repository.
 
 ------------------------------------------------------------------------
 
@@ -485,6 +488,3 @@ This project is released under the MIT License. See [LICENSE](LICENSE).
 If you find this project useful, consider giving it a ⭐ on GitHub.
 
 [Explore Quant_Data](https://github.com/jzz201413-create/Quant_Data) ·
-[Join
-Discussions](https://github.com/jzz201413-create/Quant_Data/discussions)
-· [Report Issues](https://github.com/jzz201413-create/Quant_Data/issues)
