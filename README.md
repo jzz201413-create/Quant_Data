@@ -36,6 +36,11 @@ dataset or strategy.
 
 ------------------------------------------------------------------------
 
+## Installation
+
+- [简体中文安装指南](INSTALL.zh-CN.md)
+- [English Installation Guide](INSTALL.en.md)
+
 ## Community & Feedback
 
 **Help shape the future of Quant_Data.**
