@@ -1,0 +1,35 @@
+name: Linux integration
+
+on:
+  push:
+    branches: [main, linux]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Python dependencies and build Rust bridge
+        run: scripts/setup_linux.sh
+        env:
+          PYTHON: python
+      - name: Rust tests
+        working-directory: quant_engine
+        run: cargo test --locked --all-targets
+      - name: Python integration tests (Rust enabled)
+        working-directory: Quant_Data
+        run: |
+          .venv/bin/python -c "import quant_engine_bridge; assert quant_engine_bridge.RUST_ENGINE_AVAILABLE"
+          .venv/bin/python -m pytest -q
+      - name: Dashboard startup smoke test
+        run: scripts/smoke_linux.sh

@@ -216,9 +216,14 @@ def clean_file(
     clean_root=None,
     quarantine_root=None,
     source_dir=None,
-    profile=None
+    profile=None,
+    source_frame=None
 ):
-    """清洗单只股票的数据，并可选记录分阶段耗时。"""
+    """清洗单只股票的数据，并可选记录分阶段耗时。
+
+    source_frame 是批处理调用方刚读取的原始数据，交由本函数原地处理。
+    不传入时保持原来的独立文件读取方式。
+    """
 
     symbol = file_path.stem.zfill(6)
 
@@ -244,9 +249,12 @@ def clean_file(
 
     try:
 
-        stage_started = time.perf_counter()
-        df = pd.read_parquet(file_path)
-        record_stage("parquet_read_inside_clean_file", stage_started)
+        if source_frame is None:
+            stage_started = time.perf_counter()
+            df = pd.read_parquet(file_path)
+            record_stage("parquet_read_inside_clean_file", stage_started)
+        else:
+            df = source_frame
 
     except Exception as exc:
 
@@ -768,6 +776,7 @@ def run_cleaner(
         ):
 
             file_started = time.perf_counter()
+            source_frame = None
 
             symbol = file_path.stem
 
@@ -780,11 +789,13 @@ def run_cleaner(
             try:
 
                 stage_started = time.perf_counter()
-                source_rows = len(
-                    pd.read_parquet(file_path)
-                )
-                layer_profile["parquet_read_for_row_count"] = (
-                    layer_profile.get("parquet_read_for_row_count", 0.0)
+                # Read each Parquet input once. Reuse the same frame for
+                # source-row accounting and cleaning to avoid decoding the
+                # same data twice, especially costly on VM disks.
+                source_frame = pd.read_parquet(file_path)
+                source_rows = len(source_frame)
+                layer_profile["parquet_read_shared"] = (
+                    layer_profile.get("parquet_read_shared", 0.0)
                     + time.perf_counter() - stage_started
                 )
 
@@ -800,7 +811,8 @@ def run_cleaner(
                     clean_root,
                     quarantine_root,
                     source_dir,
-                    file_profile
+                    file_profile,
+                    source_frame=source_frame
                 )
 
                 for stage_name, elapsed in file_profile.items():
@@ -851,6 +863,9 @@ def run_cleaner(
                     f"  清洗异常：{exc}",
                     flush=True
                 )
+
+            finally:
+                source_frame = None
 
             file_elapsed = (
                 time.perf_counter() - file_started

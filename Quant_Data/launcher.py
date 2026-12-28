@@ -1,13 +1,14 @@
 from __future__ import annotations
 
+import argparse
 import os
+import shutil
+import signal
 import subprocess
 import sys
 import time
 import urllib.request
 from pathlib import Path
-import tkinter as tk
-from tkinter import messagebox
 
 URL = "http://127.0.0.1:8765"
 STARTUP_TIMEOUT_SECONDS = 45
@@ -22,7 +23,7 @@ def project_root() -> Path:
     if (folder / "run_dashboard.py").is_file():
         return folder
     raise FileNotFoundError(
-        "未找到 run_dashboard.py。请确认 Quant_Data.exe 位于项目根目录，"
+        "未找到 run_dashboard.py。请确认启动器位于项目根目录，"
         "且旁边保留 run_dashboard.py。"
     )
 
@@ -47,7 +48,31 @@ def read_log_tail(log_path: Path, max_chars: int = 6000) -> str:
         return f"无法读取启动日志：{exc}"
 
 
+def project_python(root: Path) -> Path:
+    """Use the project's own interpreter on Windows or POSIX."""
+    executable = root / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if not executable.is_file():
+        raise FileNotFoundError(
+            f"项目虚拟环境不存在：{executable}。请参照安装指南创建环境。"
+        )
+    return executable
+
+
+def display_available() -> bool:
+    # Linux servers / SSH sessions usually have neither display variable.
+    return os.name == "nt" or sys.platform == "darwin" or bool(
+        os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
+    )
+
+
 def find_browser() -> Path | None:
+    if os.name != "nt":
+        for executable in ("google-chrome", "google-chrome-stable", "chromium",
+                           "chromium-browser", "microsoft-edge", "microsoft-edge-stable"):
+            candidate = shutil.which(executable)
+            if candidate:
+                return Path(candidate)
+        return None
     candidates = [
         os.path.expandvars(r"%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"),
         os.path.expandvars(r"%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"),
@@ -66,8 +91,8 @@ def launch_and_monitor_window(root: Path) -> None:
     browser = find_browser()
     if browser is None:
         raise RuntimeError(
-            "没有找到 Microsoft Edge 或 Google Chrome，无法创建可跟踪的独立应用窗口。"
-            "请安装其中一个浏览器后重试。"
+            "没有找到支持的 Chromium 浏览器，无法创建可跟踪的独立应用窗口。"
+            "请安装 Chrome、Chromium 或 Edge，或使用 --headless 启动。"
         )
 
     # 独立用户数据目录确保此窗口拥有独立的 Chromium 主进程，
@@ -107,6 +132,18 @@ def stop_process_tree(process: subprocess.Popen | None, log_path: Path) -> None:
         return
 
     try:
+        if os.name != "nt":
+            # The server is started in its own session. Never signal the
+            # launcher's process group or a server that it did not spawn.
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait(timeout=5)
+            except ProcessLookupError:
+                process.poll()
+            return
         result = subprocess.run(
             ["taskkill", "/PID", str(process.pid), "/T", "/F"],
             capture_output=True,
@@ -134,13 +171,40 @@ def stop_process_tree(process: subprocess.Popen | None, log_path: Path) -> None:
 
 
 def show_error(title: str, message: str) -> None:
-    ui = tk.Tk()
-    ui.withdraw()
-    messagebox.showerror(title, message)
-    ui.destroy()
+    # Tk is optional on Linux; do not fail while reporting the original error.
+    try:
+        if display_available():
+            import tkinter as tk
+            from tkinter import messagebox
+            ui = tk.Tk()
+            try:
+                ui.withdraw()
+                messagebox.showerror(title, message)
+            finally:
+                ui.destroy()
+            return
+    except Exception:
+        pass
+    print(f"{title}: {message}", file=sys.stderr)
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Launch Quant_Data Dashboard")
+    parser.add_argument("--headless", action="store_true", help="Run the dashboard in the foreground without a browser")
+    args = parser.parse_args()
+
+    # On a Linux VM without a desktop, run the server as the foreground
+    # process so Ctrl+C, SSH and service-manager signals work naturally.
+    if args.headless or not display_available():
+        try:
+            root = project_root()
+            python = project_python(root)
+            os.chdir(root)
+            os.execv(str(python), [str(python), str(root / "run_dashboard.py")])
+        except OSError as exc:
+            print(f"Quant_Data 启动失败: {exc}", file=sys.stderr)
+            raise SystemExit(1) from exc
+
     server_process: subprocess.Popen | None = None
     log_file = None
     root: Path | None = None
@@ -155,12 +219,7 @@ def main() -> None:
         log_path = logs_dir / "launcher_server.log"
 
         if not healthy():
-            python = root / ".venv" / "Scripts" / "python.exe"
-            if not python.is_file():
-                raise FileNotFoundError(
-                    "项目虚拟环境不存在：.venv\\Scripts\\python.exe。"
-                    "请先创建环境并安装 requirements.txt。"
-                )
+            python = project_python(root)
 
             log_file = log_path.open("a", encoding="utf-8", buffering=1)
             log_file.write(
@@ -182,6 +241,7 @@ def main() -> None:
                 stdout=log_file,
                 stderr=subprocess.STDOUT,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                start_new_session=(os.name != "nt"),
                 close_fds=True,
             )
             owns_server = True
@@ -220,6 +280,7 @@ def main() -> None:
 
     if error_message:
         show_error("Quant_Data 启动失败", error_message)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

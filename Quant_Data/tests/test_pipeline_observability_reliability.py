@@ -4,7 +4,7 @@ import pytest
 
 import pipeline
 import run_registry
-from test_pipeline_end_to_end import pipeline_env
+from .test_pipeline_end_to_end import pipeline_env
 
 
 @pytest.fixture

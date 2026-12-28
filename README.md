@@ -39,7 +39,8 @@ dataset or strategy.
 ## Installation
 
 - [简体中文安装指南](INSTALL.zh-CN.md)
-- [English Installation Guide](INSTALL.en.md)
+- [English Installation Guide (Windows)](INSTALL.en.md)
+- [Linux Installation / Linux 安装指南](INSTALL.linux.md)
 
 ## Community & Feedback
 
@@ -287,6 +288,24 @@ are excluded from version control.
 
 ## Installation
 
+### Linux (Ubuntu, Debian, remote VM)
+
+From the repository root:
+
+```bash
+# Python 3.12 (with venv), a C compiler, and stable Rust are prerequisites.
+./scripts/setup_linux.sh
+./scripts/run_linux.sh
+```
+
+Use `./scripts/setup_linux.sh --python-only` if you do not need the
+Rust acceleration. The dashboard listens on loopback by default; use
+SSH port forwarding rather than exposing its unauthenticated API publicly.
+See [the Linux guide](INSTALL.linux.md) for system packages, Rust,
+testing, and remote-server usage.
+
+### Windows
+
 ### 1. Clone the Repository
 
 ``` powershell
@@ -378,6 +397,17 @@ http://127.0.0.1:8765/api/health
 ------------------------------------------------------------------------
 
 ## Testing
+
+Linux automated checks:
+```bash
+(cd quant_engine && cargo test --locked --all-targets)
+(cd Quant_Data && .venv/bin/python -m pytest -q)
+./scripts/smoke_linux.sh
+```
+
+The [Linux integration workflow](.github/workflows/linux-ci.yml) builds the
+Rust extension, verifies that it is loaded, and runs the suite and a real
+dashboard startup smoke test.
 
 ### Python Tests
 

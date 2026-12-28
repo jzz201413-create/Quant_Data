@@ -241,7 +241,8 @@ def run_one_mode(mode: str, use_rust: bool, sources: dict[str, Path], work: Path
         "clean_dir": clean_dir,
         "quarantine_dir": quarantine_dir,
         "report_dir": report_dir,
-        "profile_supported": profile_supported,
+        "profile_supported": profile_supported or bool(profile_candidates),
+        "explicit_profile_parameter": profile_supported,
         "profile_files": profile_candidates,
     }
 
@@ -285,7 +286,7 @@ def main():
     print(f"Cleaner module:   {Path(cleaner.__file__).resolve()}")
     print(f"Bridge module:    {Path(bridge.__file__).resolve()}")
     profile_supported = "profile" in inspect.signature(cleaner.run_cleaner).parameters
-    print(f"Cleaner profiling parameter: {'SUPPORTED' if profile_supported else 'NOT SUPPORTED'}")
+    print(f"Cleaner explicit profile parameter: {'SUPPORTED' if profile_supported else 'NOT PRESENT (will check automatic CSV)'}")
     print(f"Rust available:   {bridge.RUST_ENGINE_AVAILABLE}")
     print(f"Fixture size:     {symbols} symbols x {rows} rows x 3 layers")
     print(f"Persistent reports: {output_dir}")
@@ -325,6 +326,7 @@ def main():
                 "validator_peak_rss_bytes": result["validator_peak_rss"],
                 "cleaner_peak_rss_bytes": result["cleaner_peak_rss"],
                 "profile_supported": result["profile_supported"],
+                "explicit_profile_parameter": result["explicit_profile_parameter"],
                 "profile_csv_found": bool(result["profile_files"]),
             })
             for profile_path in result["profile_files"]:
@@ -350,11 +352,9 @@ def main():
 
         print("\n[Cleaner profiling status]")
         for result in (numpy_result, rust_result):
-            print(f"{result['mode']}: profile parameter={result['profile_supported']}, CSV files={len(result['profile_files'])}")
-        if not all(result["profile_supported"] for result in (numpy_result, rust_result)):
-            print("WARNING: installed cleaner.run_cleaner() has no 'profile' parameter; internal stage timing cannot be collected by this benchmark.")
-        elif not any(result["profile_files"] for result in (numpy_result, rust_result)):
-            print("WARNING: profiling requested but no profile CSV was produced; inspect cleaner.py profiling implementation.")
+            print(f"{result['mode']}: explicit profile parameter={result['explicit_profile_parameter']}, CSV files={len(result['profile_files'])}")
+        if not all(result["profile_files"] for result in (numpy_result, rust_result)):
+            print("WARNING: no profile CSV was produced in at least one run; inspect cleaner.py profiling implementation.")
         print(f"\nBenchmark reports saved permanently to: {output_dir}")
         print("Benchmark complete. Temporary fixtures will now be deleted.")
 

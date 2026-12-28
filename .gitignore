@@ -160,3 +160,5 @@ launcher_debug.log
 # ------------------------------------------------------------
 !.gitkeep
 /Quant_Data/--location
+# Local Linux toolchain (never commit toolchain or build cache)
+/.linux-tools/
