@@ -53,6 +53,10 @@ PRICE_COLUMNS = (
 )
 
 
+# Invalidate caches produced before the non-finite market-value gate.
+MARKET_VALIDATION_VERSION = 2
+
+
 class ConversionError(RuntimeError):
     pass
 
@@ -246,16 +250,27 @@ def _read_and_validate(
     )
     invalid_ohlc = market_masks["ohlc_invalid"]
     invalid_volume = market_masks["negative_volume"]
+    invalid_numeric = market_masks["invalid_numeric"]
+    invalid_amount = np.zeros(len(frame), dtype=bool)
+    if "amount" in frame.columns:
+        # Null optional amounts remain representable; infinity and negative
+        # monetary amounts are not valid market observations.
+        amount = frame["amount"].to_numpy(dtype=np.float64, na_value=np.nan)
+        invalid_amount = np.isinf(amount) | (np.isfinite(amount) & (amount < 0))
 
     if (
-        zero_price.any()
+        invalid_numeric.any()
+        or invalid_amount.any()
+        or zero_price.any()
         or invalid_negative_price.any()
         or invalid_ohlc.any()
         or invalid_volume.any()
     ):
         raise ConversionError(
             f"{file.name}: invalid OHLC or volume "
-            f"(zero={int(zero_price.sum())}, "
+            f"(invalid_numeric={int(invalid_numeric.sum())}, "
+            f"invalid_amount={int(invalid_amount.sum())}, "
+            f"zero={int(zero_price.sum())}, "
             f"negative={int(invalid_negative_price.sum())}, "
             f"ohlc={int(invalid_ohlc.sum())}, "
             f"volume={int(invalid_volume.sum())})"
@@ -801,7 +816,11 @@ def convert_source(
                 )
             )
 
-            if old_manifest.get("fingerprint") == digest:
+            if (
+                old_manifest.get("fingerprint") == digest
+                and old_manifest.get("layer") == layer
+                and old_manifest.get("validation_version") == MARKET_VALIDATION_VERSION
+            ):
 
                 _validate_output(output)
 
@@ -856,6 +875,7 @@ def convert_source(
 
         manifest_data = {
             "layer": layer,
+            "validation_version": MARKET_VALIDATION_VERSION,
             "fingerprint": digest,
             "source_files": len(files),
             "rows": rows,

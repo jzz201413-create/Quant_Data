@@ -177,7 +177,7 @@ def can_reuse(provider_dir: Path, expected: dict) -> tuple[bool, list[str]]:
     if manifest is None:
         reasons.append("缺少或无法读取 Pipeline manifest")
     else:
-        for key in ("pool_fingerprint", "start_date", "end_date", "adjust", "frequency", "gap_policy", "excluded_symbols", "out_of_scope", "truncation", "source_fingerprint"):
+        for key in ("pool_fingerprint", "start_date", "end_date", "adjust", "frequency", "gap_policy", "excluded_symbols", "out_of_scope", "truncation", "source_fingerprint", "validation_version"):
             if manifest.get(key) != expected.get(key):
                 reasons.append(f"{key} 不匹配")
     ok, message = validate_qlib_provider(provider_dir)

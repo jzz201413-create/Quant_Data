@@ -391,6 +391,45 @@ def audit_dataset(
             jump_threshold=price_jump_threshold
         )
 
+        # The bridge's invalid_numeric mask combines required OHLCV fields.
+        # Keep price and volume diagnostics separate because legacy audit inputs
+        # may be price-only; do not invent missing-volume issues for those files.
+        invalid_price = int((~np.isfinite(
+            numeric.to_numpy(dtype=np.float64, na_value=np.nan)
+        ).all(axis=1)).sum())
+        if invalid_price:
+            _issue(
+                issues, name, expected_symbol, "invalid_price_value",
+                "error", invalid_price
+            )
+        if "volume" in df.columns:
+            volume = pd.to_numeric(df["volume"], errors="coerce").to_numpy(
+                dtype=np.float64, na_value=np.nan
+            )
+            invalid_volume = int((~np.isfinite(volume)).sum())
+            negative_volume = int(market_masks["negative_volume"].sum())
+            if invalid_volume:
+                _issue(issues, name, expected_symbol,
+                       "invalid_volume_value", "error", invalid_volume)
+            if negative_volume:
+                _issue(issues, name, expected_symbol,
+                       "negative_volume", "error", negative_volume)
+
+        # Amount is nullable in the canonical contract and optional in legacy
+        # conversion. Reject definite negative or infinite monetary amounts.
+        if "amount" in df.columns:
+            amount = pd.to_numeric(df["amount"], errors="coerce").to_numpy(
+                dtype=np.float64, na_value=np.nan
+            )
+            invalid_amount = int(np.isinf(amount).sum())
+            negative_amount = int((np.isfinite(amount) & (amount < 0)).sum())
+            if invalid_amount:
+                _issue(issues, name, expected_symbol,
+                       "invalid_amount_value", "error", invalid_amount)
+            if negative_amount:
+                _issue(issues, name, expected_symbol,
+                       "negative_amount", "error", negative_amount)
+
         zero_price = int(market_masks["zero_price"].sum())
         negative_price = int(market_masks["negative_price"].sum())
 

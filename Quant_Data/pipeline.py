@@ -963,6 +963,7 @@ def _expected_manifest(
             "sessions": request.truncation_sessions
         },
 
+        "validation_version": qlib_converter.MARKET_VALIDATION_VERSION,
         "source_fingerprint": registry.source_fingerprint(
             raw_files
         )
